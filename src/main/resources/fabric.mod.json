@@ -1,0 +1,3 @@
+{"schemaVersion":1,"id":"hyper","version":"1.0.0","name":"HyperActive SMP","environment":"*",
+"entrypoints":{"main":["smp.HyperActive"]},
+"depends":{"minecraft":"26.3","fabricloader":">=0.19.5","fabric-api":"*","java":">=25"}}
