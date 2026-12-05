@@ -1,4 +1,3 @@
-
 package smp;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -48,18 +47,16 @@ public class HyperActive implements ModInitializer {
     private final Properties homes = new Properties();
     private final Path file = FabricLoader.getInstance().getConfigDir().resolve("hyper-homes.properties");
 
-    // Hyper Level & XP tuning constants
-    private static final int PLAY_SECONDS_PER_XP = 300;           // 1 XP per 5 active minutes
+    private static final int PLAY_SECONDS_PER_XP = 300;
     private static final int XP_PER_KILL = 10;
-    private static final long KILL_XP_COOLDOWN_MS = 15 * 60_000L; // same victim: no XP for 15 min
+    private static final long KILL_XP_COOLDOWN_MS = 15 * 60_000L;
     private static final int MAX_XP_KILLS_PER_HOUR = 5;
-    private static final long AFK_AFTER_MS = 120_000L;            // no movement for 2 min = AFK
+    private static final long AFK_AFTER_MS = 120_000L;
 
-    // Advent calendar constants
     private static final ZoneId UK = ZoneId.of("Europe/London");
-    private static final boolean ADVENT_CATCH_UP = false;         // true = players can claim days they missed
+    private static final boolean ADVENT_CATCH_UP = false;
+    private static final String Q = String.valueOf((char) 34);
 
-    // A teleport waiting for its countdown. target is null for homes.
     private static final class Warmup {
         final ServerPlayer player;
         final String command;
@@ -161,11 +158,11 @@ public class HyperActive implements ModInitializer {
                 int g = board.getOrCreatePlayerScore(ScoreHolder.forNameOnly(p.getScoreboardName()), gems).get();
                 if (tagged(p)) {
                     long left = (tags.get(p.getUUID()).until() - System.currentTimeMillis() + 999) / 1000;
-                    console(s, "title " + p.getScoreboardName() + " actionbar {text:\"Combat: " + left
-                            + "s - don't log out!\",color:\"red\"}");
+                    console(s, "title " + p.getScoreboardName() + " actionbar {text:" + Q + "Combat: " + left
+                            + "s - do not log out!" + Q + ",color:" + Q + "red" + Q + "}");
                 } else if (tags.remove(p.getUUID()) != null) {
                     console(s, "title " + p.getScoreboardName()
-                            + " actionbar {text:\"You are out of combat.\",color:\"green\"}");
+                            + " actionbar {text:" + Q + "You are out of combat." + Q + ",color:" + Q + "green" + Q + "}");
                 }
                 line(p, "hyper.money", 10, Component.literal("Money: $" + money(s, p, 0)).withStyle(ChatFormatting.GREEN));
                 line(p, "hyper.gems", 9, Component.literal("Gems: " + g).withStyle(ChatFormatting.AQUA));
@@ -201,11 +198,12 @@ public class HyperActive implements ModInitializer {
                     continue;
                 }
                 if (w.ticks > 0) {
-                    if (w.ticks % 20 == 0) console(s, "title " + name + " actionbar {text:\"Teleporting in "
-                            + (w.ticks / 20) + "...\",color:\"yellow\"}");
-                    w.ticks--;continue;
-}
-if (w.target != null && s.getPlayerList().getPlayer(w.target) == null) {
+                    if (w.ticks % 20 == 0) console(s, "title " + name + " actionbar {text:" + Q + "Teleporting in "
+                            + (w.ticks / 20) + "..." + Q + ",color:" + Q + "yellow" + Q + "}");
+                    w.ticks--;
+                    continue;
+                }
+                if (w.target != null && s.getPlayerList().getPlayer(w.target) == null) {
 say(p.createCommandSourceStack(), "That player left.");
 } else {
 console(s, w.command);
@@ -221,9 +219,9 @@ if (s.getTickCount() % 6000 != 0 || s.getPlayerList().getPlayers().isEmpty()) {
 return;
 }
 console(s,
-"tellraw @a [{text:"Join our Discord: ",color:"yellow"},"
-+ "{text:"discord.gg",color:"aqua",underlined:true,"
-+ "click_event:{action:"open_url",url:"discord.gg"}}]");
+"tellraw @a [{text:" + Q + "Join our Discord: " + Q + ",color:" + Q + "yellow" + Q + "},"
++ "{text:" + Q + "discord.gg" + Q + ",color:" + Q + "aqua" + Q + ",underlined:true,"
++ "click_event:{action:" + Q + "open_url" + Q + ",url:" + Q + "discord.gg" + Q + "}}]");
 });
 // Combat tagger
 ServerLivingEntityEvents.AFTER_DAMAGE.register((hurt, source, base, taken, blocked) -> {
@@ -244,7 +242,6 @@ ServerPlayer p = handler.getPlayer();
 if (stopping || !tagged(p) || !p.isAlive()) return;
 ServerPlayer attacker = s.getPlayerList().getPlayer(tags.remove(p.getUUID()).attacker());
 String name = p.getScoreboardName();
-// Credit the attacker so any bounty is paid; /kill covers totems or an attacker who left.
 if (attacker != null) console(s, "damage " + name + " 1000000 minecraft:player_attack by "
 + attacker.getScoreboardName());
 if (p.isAlive()) console(s, "kill " + name);
@@ -408,7 +405,7 @@ d.register(Commands.literal("spawn").requires(Commands.hasPermission(Commands.LE
 String name = c.getSource().getPlayerOrException().getScoreboardName();
 for (int x = 2; x <= 4; x++) {
 console(c.getSource().getServer(), "execute at " + name + " run setblock ~" + x
-+ " ~ ~ minecraft:chest{Items:[{Slot:13b,id:"minecraft:cobblestone",count:1}]} keep");
++ " ~ ~ minecraft:chest{Items:[{Slot:13b,id:" + Q + "minecraft:cobblestone" + Q + ",count:1}]} keep");
 }
 return say(c.getSource(), "Fake stash placed where there was empty space.");
 })));
@@ -434,16 +431,16 @@ return 1;
 })));
 }
 d.register(Commands.literal("announcement").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-    .then(Commands.argument("message", StringArgumentType.greedyString()).executes(c -> {
-        String text = StringArgumentType.getString(c, "message").replace((char) 34, (char) 39);
-        MinecraftServer s = c.getSource().getServer();
-        console(s, "bossbar add hyper:announce Announcement");
-        console(s, q("bossbar set hyper:announce name {text:'" + text + "',color:'yellow',bold:true}"));
-        console(s, "bossbar set hyper:announce players @a");
-        console(s, "bossbar set hyper:announce visible true");
-        console(s, "schedule function hyper:announce_end 10s replace");
-        return say(c.getSource(), "Announcement sent.");
-    })));
+.then(Commands.argument("message", StringArgumentType.greedyString()).executes(c -> {
+String text = StringArgumentType.getString(c, "message").replace((char) 34, (char) 39);
+MinecraftServer s = c.getSource().getServer();
+console(s, "bossbar add hyper:announce Announcement");
+console(s, "bossbar set hyper:announce name {text:" + Q + text + Q + ",color:" + Q + "yellow" + Q + ",bold:true}");
+console(s, "bossbar set hyper:announce players @a");
+console(s, "bossbar set hyper:announce visible true");
+console(s, "schedule function hyper:announce_end 10s replace");
+return say(c.getSource(), "Announcement sent.");
+})));
 d.register(Commands.literal("playvideo")
 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 .then(Commands.argument("link", StringArgumentType.greedyString())
@@ -454,9 +451,9 @@ return say(c.getSource(), "That isn't a valid YouTube link.");
 }
 String who = c.getSource().getTextName();
 console(c.getSource().getServer(),
-"tellraw @a [{text:"" + who + " shared a video: ",color:"yellow"},"
-+ "{text:"[Click to watch]",color:"aqua",underlined:true,"
-+ "click_event:{action:"open_url",url:"" + link + ""}}]");
+"tellraw @a [{text:" + Q + who + " shared a video: " + Q + ",color:" + Q + "yellow" + Q + "},"
++ "{text:" + Q + "[Click to watch]" + Q + ",color:" + Q + "aqua" + Q + ",underlined:true,"
++ "click_event:{action:" + Q + "open_url" + Q + ",url:" + Q + link + Q + "}}]");
 return 1;
 })));
 d.register(Commands.literal("gemhome").executes(c -> {
@@ -489,10 +486,11 @@ if (gems.get() < cost) {
 return say(c.getSource(), "You need " + cost + " gems.");
 }
 gems.set(gems.get() - cost);
+String title = (mob.equals("zombie") ? "Zombie" : "Skeleton") + " Spawner";
 console(c.getSource().getServer(),
-"give " + p.getScoreboardName() + " spawner[block_entity_data={id:"minecraft:mob_spawner","
-+ "SpawnData:{entity:{id:"minecraft:" + mob + ""}}},"
-+ "item_name={text:"" + (mob.equals("zombie") ? "Zombie" : "Skeleton") + " Spawner"}]");
+"give " + p.getScoreboardName() + " spawner[block_entity_data={id:" + Q + "minecraft:mob_spawner" + Q + ","
++ "SpawnData:{entity:{id:" + Q + "minecraft:" + mob + Q + "}}},"
++ "item_name={text:" + Q + title + Q + "}]");
 return say(c.getSource(), "Bought a " + mob + " spawner for " + cost + " gems.");
 })));
 d.register(Commands.literal("advent")
@@ -664,9 +662,9 @@ this.homes.setProperty(key, String.valueOf(this.number(key) | (1 << (day - 1))))
 this.save();
 if (day == 25) {
 console(s, "give " + p.getScoreboardName()
-+ " spawner[block_entity_data={id:"minecraft:mob_spawner","
-+ "SpawnData:{entity:{id:"minecraft:skeleton"}}},"
-+ "item_name={text:"Skeleton Spawner"}]");
++ " spawner[block_entity_data={id:" + Q + "minecraft:mob_spawner" + Q + ","
++ "SpawnData:{entity:{id:" + Q + "minecraft:skeleton" + Q + "}}},"
++ "item_name={text:" + Q + "Skeleton Spawner" + Q + "}]");
 s.getPlayerList().broadcastSystemMessage(Component.literal(
 p.getScoreboardName() + " opened day 25 of the advent calendar and got a Skeleton Spawner. Merry Christmas!"), false);
 } else {
@@ -740,9 +738,9 @@ Integer last = this.adventPrompted.get(p.getUUID());
 if (last == null || last != today) {
 this.adventPrompted.put(p.getUUID(), today);
 console(p.level().getServer(), "tellraw " + p.getScoreboardName()
-+ " [{text:"Advent Calendar: ",color:"gold"},"
-+ "{text:"[Claim advent]",color:"green",underlined:true,"
-+ "click_event:{action:"suggest_command",command:"/advent"}}]");
++ " [{text:" + Q + "Advent Calendar: " + Q + ",color:" + Q + "gold" + Q + "},"
++ "{text:" + Q + "[Claim advent]" + Q + ",color:" + Q + "green" + Q + ",underlined:true,"
++ "click_event:{action:" + Q + "suggest_command" + Q + ",command:" + Q + "/advent" + Q + "}}]");
 }
 } else if (today >= 1 && today <= 25) {
 text = Component.literal("Advent: day " + today + " claimed").withStyle(ChatFormatting.GREEN);
@@ -795,7 +793,6 @@ stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.lit
 items.setItem(slot, stack);
 commands[slot] = command;
 }
-// A look-only chest: clicks never move items, they only run the button's command.
 private static void menu(ServerPlayer p, String title, SimpleContainer items, String[] commands) {
 p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, own, viewer) ->
 new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x3, id, own, items, 3) {
@@ -816,7 +813,6 @@ return ItemStack.EMPTY;
 }, Component.literal(title)));
 }
 // ---------------------------------------------------------------- Sell GUI & Prices
-// Sell price by rarity. Anything not listed is common and sells for $1.
 private static int value(ItemStack stack) {
 String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 return switch (id) {
@@ -856,7 +852,6 @@ long total = 0;
 for (int i = 0; i < items.getContainerSize(); i++) {
 var stack = items.removeItemNoUpdate(i);
 if (stack.isEmpty()) continue;
-// Enchanted, renamed, damaged or filled items are handed back, not sold.
 if (stack.getComponentsPatch().isEmpty()) total += (long) value(stack) * stack.getCount();
 else giveBack(p, stack);
 }
@@ -1045,8 +1040,8 @@ return 1;
 }
 private void chatSearchPrompt(ServerPlayer p) {
 console(p.level().getServer(), "tellraw " + p.getScoreboardName()
-+ " {text:"[Click here, then type what to search for]",color:"aqua","
-+ "click_event:{action:"suggest_command",command:"/ah search "}}");
++ " {text:" + Q + "[Click here, then type what to search for]" + Q + ",color:" + Q + "aqua" + Q + ","
++ "click_event:{action:" + Q + "suggest_command" + Q + ",command:" + Q + "/ah search " + Q + "}}");
 }
 private void openSearchSign(ServerPlayer p) {
 if (this.signSearches.containsKey(p.getUUID())) {
