@@ -88,11 +88,11 @@ public class HyperActive implements ModInitializer {
                     console(s, "title " + p.getScoreboardName()
                             + " actionbar {text:\"You are out of combat.\",color:\"green\"}");
                 }
-                line(p, "#money", 10, Component.literal("Money: $" + money(s, p, 0)).withStyle(net.minecraft.ChatFormatting.GREEN));
-                line(p, "#gems", 9, Component.literal("Gems: " + g).withStyle(net.minecraft.ChatFormatting.AQUA));
+                line(p, "hyper.money", 10, Component.literal("Money: $" + money(s, p, 0)).withStyle(net.minecraft.ChatFormatting.GREEN));
+                line(p, "hyper.gems", 9, Component.literal("Gems: " + g).withStyle(net.minecraft.ChatFormatting.AQUA));
                 int ticks = board.getOrCreatePlayerScore(ScoreHolder.forNameOnly(p.getScoreboardName()), board.getObjective("time")).get();
                 int seconds = Math.max(0, (1200 - ticks + 19) / 20);
-                line(p, "#timer", 8, Component.literal("Next gem: " + seconds + "s").withStyle(net.minecraft.ChatFormatting.YELLOW));
+                line(p, "hyper.timer", 8, Component.literal("Next gem: " + seconds + "s").withStyle(net.minecraft.ChatFormatting.YELLOW));
             }
         });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {

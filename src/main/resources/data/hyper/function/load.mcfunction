@@ -5,9 +5,9 @@ scoreboard objectives add tmp dummy
 scoreboard objectives add side dummy
 scoreboard objectives modify side displayname {text:"HyperActive SMP",color:"blue",bold:true}
 scoreboard objectives setdisplay sidebar side
-scoreboard players set #a side 3
-scoreboard players display name #a side "+1 gem per minute"
-scoreboard players display numberformat #a side blank
+scoreboard players set hyper.info side 3
+scoreboard players display name hyper.info side "+1 gem per minute"
+scoreboard players display numberformat hyper.info side blank
 scoreboard objectives add rodused minecraft.used:minecraft.fishing_rod
 scoreboard players reset #b side
 scoreboard players reset #c side
