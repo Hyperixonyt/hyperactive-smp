@@ -434,16 +434,16 @@ return 1;
 })));
 }
 d.register(Commands.literal("announcement").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-.then(Commands.argument("message", StringArgumentType.greedyString()).executes(c -> {
-String text = StringArgumentType.getString(c, "message").replace((char) 34, (char) 39);
-MinecraftServer s = c.getSource().getServer();
-console(s, "bossbar add hyper:announce Announcement");
-console(s, ("bossbar set hyper:announce name {text:'" + text + "',color:'yellow',bold:true}").replace('\'', '"'));
-console(s, "bossbar set hyper:announce players @a");
-console(s, "bossbar set hyper:announce visible true");
-console(s, "schedule function hyper:announce_end 10s replace");
-return say(c.getSource(), "Announcement sent.");
-})));
+    .then(Commands.argument("message", StringArgumentType.greedyString()).executes(c -> {
+        String text = StringArgumentType.getString(c, "message").replace((char) 34, (char) 39);
+        MinecraftServer s = c.getSource().getServer();
+        console(s, "bossbar add hyper:announce Announcement");
+        console(s, q("bossbar set hyper:announce name {text:'" + text + "',color:'yellow',bold:true}"));
+        console(s, "bossbar set hyper:announce players @a");
+        console(s, "bossbar set hyper:announce visible true");
+        console(s, "schedule function hyper:announce_end 10s replace");
+        return say(c.getSource(), "Announcement sent.");
+    })));
 d.register(Commands.literal("playvideo")
 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 .then(Commands.argument("link", StringArgumentType.greedyString())
