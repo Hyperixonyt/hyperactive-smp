@@ -1024,7 +1024,7 @@ ItemStack stack = decode(p, v[3]);
 if (stack.isEmpty()) continue;
 lore(stack, v[0].equals(p.getStringUUID())
 ? "Your listing - click to take back"
-: "$" + v[2] + " - sold by " + v[1]);
+: "\$" + v[2] + " - sold by " + v[1]);
 items.setItem(i, stack);
 commands[i] = "ah buy " + key.substring(3);
 }
