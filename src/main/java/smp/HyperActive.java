@@ -507,7 +507,7 @@ public class HyperActive implements ModInitializer {
         MinecraftServer s = p.level().getServer();
         if (money(s, p, 0) < o.price()) return say(p.createCommandSourceStack(), "Not enough money.");
         money(s, p, -o.price());
-        p.getInventory().placeItemBackInInventory(new net.minecraft.world.item.ItemStack(o.item(), o.amount()));
+        giveBack(p, new net.minecraft.world.item.ItemStack(o.item(), o.amount()));
         return say(p.createCommandSourceStack(), "Bought for $" + o.price());
     }
 
@@ -550,7 +550,7 @@ public class HyperActive implements ModInitializer {
                         if (stack.isEmpty()) continue;
                         // Enchanted, renamed, damaged or filled items are handed back, not sold.
                         if (stack.getComponentsPatch().isEmpty()) total += (long) value(stack) * stack.getCount();
-                        else p.getInventory().placeItemBackInInventory(stack);
+                        else giveBack(p, stack);
                     }
                     if (total == 0) return;
                     MinecraftServer s = p.level().getServer();
@@ -631,9 +631,18 @@ public class HyperActive implements ModInitializer {
         }
         homes.remove("ah." + id);
         save();
-        p.getInventory().placeItemBackInInventory(stack);
+        giveBack(p, stack);
         p.closeContainer();
         return say(p.createCommandSourceStack(), "You got the item.");
+    }
+
+    // Puts a stack in the inventory; whatever doesn't fit is dropped at the player's feet.
+    private static void giveBack(ServerPlayer p, net.minecraft.world.item.ItemStack stack) {
+        p.getInventory().add(stack);
+        if (!stack.isEmpty()) {
+            p.level().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(
+                    p.level(), p.getX(), p.getY(), p.getZ(), stack));
+        }
     }
 
     private void run(com.mojang.brigadier.CommandDispatcher<CommandSourceStack> d, String name, String command) {
